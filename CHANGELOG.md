@@ -1,6 +1,8 @@
 # Stats History & Fan Control changes
 
-## December 11, 2026 · Reading and chart fixes
+## 1.0 beta 2 · December 11, 2026
+
+### Monitoring and charts
 
 - Preserve gaps when a network reader starts, reconnects, changes interface or reports a counter reset. A measured idle interval still records zero.
 - Clear a frozen chart and its old labels when switching devices.
@@ -8,7 +10,7 @@
 
 ### Full controller only
 
-- Skip laptop lid checks on recognized desktop Macs. The standalone monitoring app leaves fan control to macOS.
+- Skip laptop lid checks on recognized desktop Macs. This change applies to the full controller’s recovery logic.
 
 ## First public edition
 

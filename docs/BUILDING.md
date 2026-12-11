@@ -103,4 +103,4 @@ The local administrator-installed variant has a different trust model. The app, 
 
 Use resources from the matching release. Keep a verified rollback package for the existing installation. Return fans to Automatic before any separately authorized replacement. Deploy the signed components together, then verify the signatures, file ownership, service configuration and helper version. A mismatched bundle, copied executable or ad hoc signature does not meet these requirements.
 
-See the [release checklist](VALIDATION.md#before-installing-a-build) for tests on a physical Mac.
+See the [release checklist](VALIDATION.md#before-deploying-a-full-build-with-fan-control) for tests on a physical Mac.

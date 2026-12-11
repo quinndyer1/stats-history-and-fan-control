@@ -1,10 +1,13 @@
 # Stats History & Fan Control
 
-See what your Mac was doing when it got hot, slowed down or spun up its fans. **Stats History** puts live readings in the menu bar and lets you compare temperature, fan speed and GPU activity from the last five minutes back to the last restart.
+This project adds temperature and fan speed history to [Stats](https://github.com/exelban/stats), plus **Cooler**, a fan mode that adjusts each fan using current CPU and GPU temperatures.
 
-This project builds on [Stats](https://github.com/exelban/stats). The **standalone app** records fan speed and leaves control to macOS. The **full source** adds [Cooler mode and fan control fixes](#fan-monitoring-and-control) for a separately signed installation.
+| Choose a build | What you get | How to start |
+| --- | --- | --- |
+| **Full Stats with fan control** | Automatic, Cooler and Manual modes, recovery fixes and history charts | [See the controls](docs/USAGE.md#fan-controls) and [review the signing requirements](docs/BUILDING.md#packaging-the-full-developer-variant). Requires a matching privileged helper and a Mac with controllable fans. |
+| **Stats History** | Read-only fan speed, temperature, CPU and GPU charts from five minutes to the last restart | [Build the monitor](#get-started) with `make app`. No helper required. |
 
-**[Get started](#get-started)** · [Fan monitoring and control](#fan-monitoring-and-control) · [First chart](docs/USAGE.md#your-first-chart) · [Troubleshooting](docs/BUILDING.md#troubleshooting) · [What changed](CHANGELOG.md)
+**[Build the monitor](#get-started)** · [Fan monitoring and control](#fan-monitoring-and-control) · [First chart](docs/USAGE.md#your-first-chart) · [Troubleshooting](docs/BUILDING.md#troubleshooting) · [What changed](CHANGELOG.md)
 
 <p align="center">
   <picture>
@@ -17,7 +20,7 @@ This project builds on [Stats](https://github.com/exelban/stats). The **standalo
 
 ## Get started
 
-You can start on a Mac with **no previous Stats installation**. This edition builds on your Mac from source. It has no prebuilt installer, subscription or GitHub sign-in. The app is called **Stats History** in Finder.
+These steps build **Stats History**, the monitoring app. You can start on a Mac with **no previous Stats installation** or GitHub account. To work on the fan controller, follow the [full build guide](docs/BUILDING.md#build-options).
 
 1. Open **Terminal** using Spotlight. Run the following command to install Apple’s Command Line Tools. If they’re already installed, continue to step 2. Otherwise, let the installer finish first.
 
@@ -47,21 +50,9 @@ Tested with Apple silicon and recent Apple Command Line Tools. You’ll need Pyt
 - **Compare heat and airflow.** In **Sensors**, click a temperature row. On a Mac with a fan, click the fan row to see measured RPM. Choose **15m** on both charts and compare the peaks.
 - **Look back further.** Select **6h**, **24h** or **Since boot**. Recording starts when a module collects data. Sleep and missing readings leave blank spaces. Each GPU keeps its own history.
 
-## What’s included?
-
-| Feature | Stats History from `make app` |
-| --- | --- |
-| Menu bar monitors and historical charts | Included. Available readings vary by Mac. |
-| Temperature colors and fan speed history | Included when the hardware reports those readings. |
-| Settings and history | Saved locally, separately from standard Stats. |
-| Fan speed changes, privileged helper and automated cooling | Excluded. macOS manages the fans. |
-| Remote accounts, desktop widget extension and automatic app updates | Excluded. [Update manually](docs/UPDATING.md). |
-
 ## Fan monitoring and control
 
-**Stats History** (`make app`) shows how fast your fans spin. Click a fan in **Sensors** to compare measured RPM with a temperature chart. macOS chooses the speed. There is no Control switch in this app.
-
-**What changed from [Stats 3.1.3](https://github.com/exelban/stats/blob/v3.1.3/README.md#fan-control)?** The original project still includes Automatic and Manual controls and describes fan control as a legacy feature. The full version in this repository adds the following features.
+**What does the full build add?** [Stats 3.1.3](https://github.com/exelban/stats/blob/v3.1.3/README.md#fan-control) includes Automatic and Manual modes and describes fan control as a legacy feature. This project adds Cooler and changes how the controller recovers from interruptions.
 
 - **Cooler** adjusts each fan within its own speed range using fresh CPU and GPU temperatures.
 - **Recovery** requests Automatic if Cooler loses valid readings. The helper also checks for expired Cooler requests if the app stops responding.
@@ -69,7 +60,9 @@ Tested with Apple silicon and recent Apple Command Line Tools. You’ll need Pyt
 
 [See the controls](docs/USAGE.md#fan-controls) · [How Cooler works](docs/ARCHITECTURE.md#fan-policies) · [Review the tests](docs/VALIDATION.md#repeatable-checks)
 
-**For developers** — `make local` compiles the full source. Running the controls requires compatible hardware, a separately signed app and a matching privileged helper. See the [packaging requirements](docs/BUILDING.md#packaging-the-full-developer-variant).
+**Building the controller** — `make local` compiles the full source. It does not assemble or install a runnable app. The app and helper must be signed and deployed together. See the [packaging requirements](docs/BUILDING.md#packaging-the-full-developer-variant).
+
+**Using the monitor** — Click a fan row in **Sensors** to see its speed history. The monitor has no speed controls. It stores settings and history separately from standard Stats and omits remote accounts, desktop widgets and automatic updates. [Update it manually](docs/UPDATING.md).
 
 ## Project guide
 
