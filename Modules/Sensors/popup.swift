@@ -406,7 +406,7 @@ internal class ValueSensorView: NSStackView {
         
         self.labelView.stringValue = sensor.name
         self.labelView.toolTip = sensor.key
-        self.valueView.stringValue = sensor.formattedValue
+        self.valueView.stringValue = sensor.type == .fan ? "—" : sensor.formattedValue
         
         self.addArrangedSubview(self.labelView)
         self.addArrangedSubview(self.valueView)
@@ -431,6 +431,14 @@ internal class ValueSensorView: NSStackView {
     }
     
     public func update(_ value: String, sensor: Sensor_p, isFresh: Bool = true) {
+        if sensor.type == .fan {
+            // A failed read can carry the same numeric fallback as a stopped fan.
+            let unavailable = "Current fan speed unavailable"
+            self.valueView.stringValue = isFresh ? value : "—"
+            self.valueView.toolTip = isFresh ? nil : unavailable
+            self.valueView.setAccessibilityValue(isFresh ? value : unavailable)
+            return
+        }
         self.valueView.stringValue = value
         guard sensor.type == .temperature else { return }
         guard isFresh else {

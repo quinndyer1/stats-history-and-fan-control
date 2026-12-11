@@ -44,7 +44,7 @@ public class Portal: PortalWrapper {
         let width: CGFloat = Constants.Popup.width - self.body.edgeInsets.left - self.body.edgeInsets.right
         list.forEach { s in
             let v = ValueSensorView(s, width: width, callback: {})
-            v.update(self.formattedValue(s), sensor: s)
+            v.update(self.formattedValue(s), sensor: s, isFresh: s.type != .fan)
             self.container.stackView.addArrangedSubview(v)
             v.widthAnchor.constraint(equalTo: self.container.stackView.widthAnchor).isActive = true
             self.list[s.key] = v

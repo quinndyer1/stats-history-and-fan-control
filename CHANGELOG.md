@@ -1,9 +1,14 @@
-# Stats History changes
+# Stats History & Fan Control changes
+
 ## December 11, 2026 · Reading and chart fixes
 
 - Preserve gaps when a network reader starts, reconnects, changes interface or reports a counter reset. A measured idle interval still records zero.
 - Clear a frozen chart and its old labels when switching devices.
-- Show a stopped fan as zero RPM. Validate the reported count and mode before using hardware readings. Recognized desktop Macs have no lid to check.
+- Show a dash for missing or stale fan readings in the monitoring app’s sensor rows. A measured zero still displays as 0 RPM. Validate reported fan counts and modes.
+
+### Full controller only
+
+- Skip laptop lid checks on recognized desktop Macs. The standalone monitoring app leaves fan control to macOS.
 
 ## First public edition
 

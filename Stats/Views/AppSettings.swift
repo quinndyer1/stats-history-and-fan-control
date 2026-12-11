@@ -404,7 +404,7 @@ class ApplicationSettings: NSStackView {
     
     #if STATS_HISTORY_ONLY
     @objc private func openProject() {
-        if let url = URL(string: "https://github.com/quinndyer1/stats-history") {
+        if let url = URL(string: "https://github.com/quinndyer1/stats-history-and-fan-control") {
             NSWorkspace.shared.open(url)
         }
     }

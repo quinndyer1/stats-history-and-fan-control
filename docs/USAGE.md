@@ -9,7 +9,7 @@
 1. In Stats settings, enable **Sensors** and select a sensor to display in the menu bar.
 2. Open the Sensors popup. Click a temperature row to expand it.
 3. Pick **5m** to see recent changes or **15m** to compare two short tasks. Move the pointer over a recorded point to inspect the value. Click the sensor row again to collapse it.
-4. Click a fan row to see its measured RPM. Fanless Macs have no fan rows. On a separate full build with controls enabled, use **… → Show speed history** instead.
+4. Click a fan row to see its measured RPM. A dash means the latest reading is unavailable. A measured zero appears as 0 RPM. Fanless Macs have no fan rows. On a separate full build with controls enabled, use **… → Show speed history** instead.
 
 The chart records observations while Stats is reading the metric. **Since boot** can only show data recorded during this boot session. A reboot starts a fresh history. Sleep, disabled modules and missing readings can leave gaps. A blank interval does not mean the value fell to zero.
 
@@ -21,7 +21,9 @@ Stats History keeps its preferences, database and chart cache on this Mac. It sk
 
 ## Fan controls
 
-> **Separate developer build only.** Everything below describes the full cooling source. The standalone app has no switch to install these features. It leaves fan management to macOS.
+**Stats History** (`make app`) displays readings only. The fan row opens a chart. If you see no **Control** button, that is expected.
+
+> **The controls below require a separate installation.** The full source includes the original Automatic and Manual controls plus this project’s Cooler mode and recovery fixes. Running `make local` compiles the components. It does not install the [signed app and matching helper](BUILDING.md#packaging-the-full-developer-variant).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/modes-dark.png">
@@ -45,7 +47,7 @@ Start with Automatic. Avoid leaving a fixed speed unattended. Hiding a single ro
 | **Paused** beside Cooler | Stats is waiting for fresh readings, valid fan limits or a working helper. The choice is saved. Check that Sensors is enabled and that the helper matches this build. |
 | Manual disappeared when the lid closed | Closing the lid ends fixed settings, including maximum speed. Cooler can continue while the Mac stays awake. Actual sleep suspends the controller. |
 | **Voicebox** appeared | Local rendering temporarily requested Cooler. Choosing a mode yourself takes priority. |
-| No controls, or a helper message | Check the **Control** toggle and whether the Mac has controllable fans. A missing or incompatible helper needs a matching signed deployment. Avoid mixing helper and app versions. |
+| No controls or no **…** menu | In Stats History, click the fan row directly. In the full app, check **Control**, the matching helper and whether the fan reports an adjustable speed range. |
 | The latest code is on GitHub but the interface is unchanged | Check which build is running. Updating source and compiling are separate from installing a signed app. |
 
 ## Optional integrations

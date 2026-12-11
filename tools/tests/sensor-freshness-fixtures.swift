@@ -198,6 +198,31 @@ test("zero RPM is a measured observation and missing or sentinel fans are not") 
     let popup = Popup(); popup.usageCallback(observed.sensors, observations: observed.observations); QueuedMain.drain()
     try expect(ChartHistoryStore.shared.points.count == 1 && ChartHistoryStore.shared.points[0].value == 0, "zero RPM history was omitted or invalid fans were recorded")
 }
+test("read-only fan rows distinguish missing samples from measured zero and recover") {
+    let popup = Popup()
+    popup.window = FakeWindow(true)
+    let sensor = SensorView()
+    let portal = Portal()
+    portal.window = FakeWindow(true)
+    let value = ValueSensorView()
+    let fan = Fan(value: 0)
+    popup.list = [fan.key: sensor]
+    portal.list = [fan.key: value]
+    let field = sensor.valueView.valueView
+    func render(_ observations: [String: Date]) {
+        popup.usageCallback([fan], observations: observations)
+        portal.usageCallback([fan], observations: observations)
+        QueuedMain.drain()
+    }
+    for missing in [[:], [fan.key: FreshnessClock.date.addingTimeInterval(-16)]] {
+        render(missing)
+        try expect(field.stringValue == "—" && value.valueView.stringValue == "—", "missing fan sample displayed as zero")
+        try expect(field.toolTip != nil && field.accessibility.contains("unavailable"), "missing fan status was inaccessible")
+        render([fan.key: FreshnessClock.date])
+        try expect(field.stringValue == "0%" && value.valueView.stringValue == fan.formattedPopupValue, "measured zero hidden")
+        try expect(field.toolTip == nil && field.accessibility == "0%", "stale warning did not clear")
+    }
+}
 test("missing CPU and HID retain display values without new history observations") {
     let reader = reader([Sensor(key: "cpu", value: 58, group: .CPU), Sensor(key: "pACC MTR Temp1", value: 66, group: .hid)], hid: true)
     reader.read()

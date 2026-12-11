@@ -1,6 +1,6 @@
 # Contributing to Stats History
 
-Use the [issue tracker](https://github.com/quinndyer1/stats-history/issues) for Stats History. Reports and attachments are public. The original Stats maintainers support the original project. Share a problem upstream only when it reproduces there and you have permission to share it.
+Use the [issue tracker](https://github.com/quinndyer1/stats-history-and-fan-control/issues) for Stats History. Reports and attachments are public. The original Stats maintainers support the original project. Share a problem upstream only when it reproduces there and you have permission to share it.
 
 ## Report a problem
 

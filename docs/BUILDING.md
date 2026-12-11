@@ -29,10 +29,10 @@ Use a recent macOS SDK, Apple’s Command Line Tools or full Xcode, and Python 3
    python3 --version
    ```
 
-3. [Download the ZIP](https://github.com/quinndyer1/stats-history/archive/refs/heads/main.zip), extract it with Finder, type `cd ` in Terminal including the space, drag the extracted folder into the window and press Return. To get a checkout you can update instead, use Git.
+3. [Download the ZIP](https://github.com/quinndyer1/stats-history-and-fan-control/archive/refs/heads/main.zip), extract it with Finder, type `cd ` in Terminal including the space, drag the extracted folder into the window and press Return. To get a checkout you can update instead, use Git.
 
    ```sh
-   cd "$HOME" && git clone --depth 1 https://github.com/quinndyer1/stats-history.git && cd stats-history
+   cd "$HOME" && git clone --depth 1 https://github.com/quinndyer1/stats-history-and-fan-control.git stats-history && cd stats-history
    ```
 
 4. From either folder, run the following commands. Wait for each one to finish successfully.

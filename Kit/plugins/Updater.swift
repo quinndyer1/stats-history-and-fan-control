@@ -69,7 +69,7 @@ public class Updater {
             alert.addButton(withTitle: "View releases")
             if alert.runModal() == .alertSecondButtonReturn {
                 #if STATS_HISTORY_ONLY
-                NSWorkspace.shared.open(URL(string: "https://github.com/quinndyer1/stats-history/releases")!)
+                NSWorkspace.shared.open(URL(string: "https://github.com/quinndyer1/stats-history-and-fan-control/releases")!)
                 #else
                 NSWorkspace.shared.open(URL(string: "https://github.com/exelban/stats/releases")!)
                 #endif
