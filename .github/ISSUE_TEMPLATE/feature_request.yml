@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to Stats History.
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the current controls and documentation.
+          required: true
+        - label: I searched existing requests.
+          required: true
+        - label: I removed private account and machine details.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Which task is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed feature
+      description: Describe the behavior and how to check that it works.
+    validations:
+      required: true

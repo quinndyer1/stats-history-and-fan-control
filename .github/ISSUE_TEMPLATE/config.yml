@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Using Stats History
+    url: https://github.com/quinndyer1/stats-history/blob/main/docs/USAGE.md
+    about: Check chart behavior, helper availability and optional integrations.
+  - name: Build troubleshooting
+    url: https://github.com/quinndyer1/stats-history/blob/main/docs/BUILDING.md
+    about: Check prerequisites, compile logs and packaging requirements.

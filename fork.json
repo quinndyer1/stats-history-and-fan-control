@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/exelban/stats.git",
+  "base_tag": "v3.1.3",
+  "custom_branch": "main",
+  "local_helper_compile_flag": "STATS_LOCAL_ADMIN_HELPER",
+  "deployment": "make app builds Stats History locally without fan control. No distributed binaries or privileged installers.",
+  "provenance": "Independent source snapshot based on exelban/stats, with additional history and cooling work.",
+  "base_commit": "d8720d3bad5c449bd2bf867e486448e4dcb11401",
+  "base_tree": "778f74248c135bfac651027b9dd914ca16e8af7d"
+}

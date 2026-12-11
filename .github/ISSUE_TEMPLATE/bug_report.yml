@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a problem in Stats History.
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the first-use guide and existing reports.
+          required: true
+        - label: I removed personal and account information from the report and attachments.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What did you expect and what actually happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the relevant chart range, fan mode or helper state. Avoid deliberately stressing the Mac.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include macOS version, Mac model or chip, Stats build and branch.
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Attachments and context
+      description: Include only cropped screenshots or short log excerpts with private details removed.
