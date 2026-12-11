@@ -218,10 +218,10 @@ public class SMC {
         
         if val.dataSize > 0 {
             if !val.bytes.contains(where: { $0 != 0 }) {
-                // Zero is a real Automatic mode for every physical fan.
-                let isFanMode = key.hasPrefix("F") && key.dropFirst().first?.isNumber == true &&
-                    (key.hasSuffix("Md") || key.hasSuffix("md"))
-                guard key == "FNum" || key == "FS! " || isFanMode else { return nil }
+                // A stopped fan reports a real zero. Other sensor keys keep their zero sentinel.
+                let fanReading = key.first == "F" && key.dropFirst().first?.isNumber == true &&
+                    ["Ac", "Mn", "Tg", "Md", "md"].contains(String(key.suffix(2)))
+                guard key == "FNum" || key == "FS! " || fanReading else { return nil }
             }
             
             switch val.dataType {
@@ -370,6 +370,11 @@ public class SMC {
 
     // MARK: - fans
     
+    public var fanCount: Int? {
+        guard let raw = getValue("FNum"), let count = Int(exactly: raw), (0...10).contains(count) else { return nil }
+        return count
+    }
+
     public func fanModeKey(_ id: Int) -> String {
         #if arch(arm64)
         return resolvedFanModeKey(id) ?? "F\(id)Md"
@@ -387,13 +392,17 @@ public class SMC {
         #else
         let key = fanModeKey(id)
         #endif
-        if let raw = getValue(key), let value = Int(exactly: raw) {
-            return FanMode(rawValue: value)
+        var value = SMCVal_t(key)
+        let result = read(&value)
+        if result == kIOReturnSuccess {
+            guard value.dataSize == 1, value.dataType == SMCDataType.UI8.rawValue else { return nil }
+            return FanMode(rawValue: Int(value.bytes[0]))
         }
         #if arch(arm64)
         return nil
         #else
-        guard let bits = getValue("FS! "), let mask = UInt16(exactly: bits) else { return nil }
+        guard result == kIOReturnNotFound, let bits = getValue("FS! "),
+              let mask = UInt16(exactly: bits) else { return nil }
         return mask & (UInt16(1) << id) == 0 ? .automatic : .forced
         #endif
     }
@@ -657,9 +666,9 @@ public class SMC {
         }
         
         // Ftst absent (M5+): reset fan modes directly
-        guard let count = getValue("FNum") else { return false }
+        guard result == kIOReturnNotFound, let count = fanCount else { return false }
         var success = true
-        for i in 0..<Int(count) {
+        for i in 0..<count {
             guard let modeKey = resolvedFanModeKey(i) else {
                 success = false
                 continue

@@ -210,6 +210,10 @@ public class Network: Module {
             if self.usageReader == nil { value.bandwidth = Bandwidth() }
             self.usageCallback(value)
         }
+        self.usageReader?.bandwidthSample = { [weak self] upload, download, date in
+            guard let self, self.enabled else { return }
+            self.popupView.recordBandwidth(upload: upload, download: download, at: date)
+        }
         self.popupView.locationPermissionAction = { [weak self] in
             self?.usageReader?.requestWiFiLocationAuthorization()
         }
@@ -270,8 +274,7 @@ public class Network: Module {
     private func usageCallback(_ raw: Network_Usage?) {
         guard let value = raw, self.enabled else { return }
         
-        // Reader replays a saved value during init, before the reader is assigned.
-        self.popupView.usageCallback(value, observedAt: self.usageReader == nil ? nil : Date())
+        self.popupView.usageCallback(value)
         self.portalView.usageCallback(value)
         self.notificationsView.usageCallback(value)
         self.previewView.usageCallback(value)

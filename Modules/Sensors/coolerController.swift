@@ -60,7 +60,15 @@ internal struct EarlyCoolingCurve {
 // This is a read-only lid-state query, independent of display sleep and power
 // assertions. A keep-awake app may prevent sleep without keeping the lid open.
 internal enum FanClamshellState {
+    static func hasNoLid(_ model: deviceType) -> Bool {
+        switch model {
+        case .macMini, .macPro, .iMac, .iMacPro, .macStudio: return true
+        default: return false
+        }
+    }
+
     static func isClosed() -> Bool? {
+        if hasNoLid(SystemKit.shared.device.model.type) { return false }
         let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
         guard root != IO_OBJECT_NULL else { return nil }
         defer { IOObjectRelease(root) }

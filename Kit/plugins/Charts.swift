@@ -1307,6 +1307,7 @@ public class LineChartView: ChartView {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         let plotHeight = max(1, self.bounds.height - historyHeaderHeight)
         if points.isEmpty {
+            self.minMaxLabel.isHidden = true
             if historyKey != nil {
                 let text = NSAttributedString(string: "Collecting history…", attributes: [.font: NSFont.systemFont(ofSize: 10), .foregroundColor: NSColor.secondaryLabelColor])
                 text.draw(at: NSPoint(x: max(4, (self.bounds.width - text.size().width)/2), y: max(3, (plotHeight - text.size().height)/2)))
@@ -1670,15 +1671,25 @@ public class LineChartView: ChartView {
     /// behavior until a module supplies a stable metric identity.
     public func enableHistory(key: String, showsControl: Bool = true) {
         let range = ChartHistoryRange(rawValue: Store.shared.string(key: "ChartHistoryRange_\(key)", defaultValue: ChartHistoryRange.recent.rawValue)) ?? .recent
-        self.stateQueue.sync(flags: .barrier) {
-            self.historyKey = key; self.historyRange = range
+        let changedKey = self.stateQueue.sync(flags: .barrier) {
+            let changed = self.historyKey != key
+            if changed { self.shadowPoints.removeAll() }
+            self.historyKey = key
+            self.historyRange = range
             self.historyHeaderHeight = showsControl ? 24 : 0
             self.xLegend = true
+            return changed
         }
-        guard showsControl else { self.displayIfVisible(); return }
         self.onMain { [weak self] in
             guard let self else { return }
+            if changedKey {
+                self.stop = false
+                self.shadowTimeWindow = nil
+                self.minMaxLabel.isHidden = true
+            }
             self.historyControl?.removeFromSuperview()
+            self.historyControl = nil
+            guard showsControl else { self.displayIfVisible(); return }
             let control = ChartHistoryRangeControl(range: range)
             control.onSelect = { [weak self] range in
                 Store.shared.set(key: "ChartHistoryRange_\(key)", value: range.rawValue)

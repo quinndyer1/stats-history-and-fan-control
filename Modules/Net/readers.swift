@@ -126,6 +126,7 @@ internal class UsageReader: Reader<Network_Usage>, CWEventDelegate, CLLocationMa
         get { Store.shared.string(key: "Network_interface", defaultValue: self.primaryInterface) }
         set { Store.shared.set(key: "Network_interface", value: newValue) }
     }
+    var bandwidthSample: ((Int64?, Int64?, Date) -> Void)?
     private let readLock = NSLock()
     private var lastInterfaceID: String = ""
     private var lastReader: String?
@@ -321,26 +322,37 @@ internal class UsageReader: Reader<Network_Usage>, CWEventDelegate, CLLocationMa
         let maxDelta = Int64(12_500_000_000 * interval) // 100 Gbps
         let adjustForVPN = self.vpnConnection && self.VPNMode
         let reachable = self.reachability.isReachable
-        let usage = self.variablesQueue.sync {
-            var delta = Bandwidth()
-            if !sourceChanged, let previous = self.previousCounters, let current {
-                delta.upload = max(0, current.upload - previous.upload)
-                delta.download = max(0, current.download - previous.download)
-                if delta.upload > maxDelta { delta.upload = 0 }
-                if delta.download > maxDelta { delta.download = 0 }
+        let date = Date()
+        let (usage, upload, download) = self.variablesQueue.sync {
+            var upload: Int64?
+            var download: Int64?
+            if !sourceChanged, self._usage.status == reachable, let previous = self.previousCounters, let current {
+                upload = Self.observedDelta(current.upload, previous: previous.upload, maximum: maxDelta)
+                download = Self.observedDelta(current.download, previous: previous.download, maximum: maxDelta)
             }
             self.previousCounters = current
-            self._usage.total.upload += delta.upload
-            self._usage.total.download += delta.download
+            self._usage.total.upload += upload ?? 0
+            self._usage.total.download += download ?? 0
             if adjustForVPN {
-                delta.upload /= 2
-                delta.download /= 2
+                upload = upload.map { $0 / 2 }
+                download = download.map { $0 / 2 }
             }
-            self._usage.bandwidth = delta
+            self._usage.bandwidth = Bandwidth(upload: upload ?? 0, download: download ?? 0)
             self._usage.status = reachable
-            return self._usage
+            return (self._usage, upload, download)
+        }
+        // The display falls back to zero when there is no valid pair of readings.
+        // Only measured changes belong in history, including true idle intervals.
+        if upload != nil || download != nil {
+            self.bandwidthSample?(upload, download, date)
         }
         self.callback(usage)
+    }
+
+    private static func observedDelta(_ current: Int64, previous: Int64, maximum: Int64) -> Int64? {
+        guard previous >= 0, current >= previous else { return nil }
+        let delta = current - previous
+        return delta <= maximum ? delta : nil
     }
     
     private func readInterfaceBandwidth() -> Bandwidth? {

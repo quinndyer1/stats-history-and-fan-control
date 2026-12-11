@@ -85,8 +85,8 @@ internal class SensorsReader: Reader<Sensors_List> {
             sensorsList = sensorsList.filter({ $0.platforms.contains(platform) })
         }
         
-        if let count = SMC.shared.getValue("FNum") {
-            list += self.loadFans(Int(count))
+        if let count = SMC.shared.fanCount {
+            list += self.loadFans(count)
         }
         
         available = available.filter({ (key: String) -> Bool in
@@ -385,12 +385,12 @@ internal class SensorsReader: Reader<Sensors_List> {
 
 extension SensorsReader {
     private func loadFans(_ count: Int) -> [Sensor_p] {
-        debug("Found \(Int(count)) fans", log: self.log)
+        debug("Found \(count) fans", log: self.log)
         
         var list: [Fan] = []
-        for i in 0..<Int(count) {
+        for i in 0..<count {
             var name = SMC.shared.getStringValue("F\(i)ID")
-            var mode: FanMode
+            let mode = SMC.shared.reportedFanMode(i) ?? .automatic
             
             if name == nil && count == 2 {
                 switch i {
@@ -402,12 +402,6 @@ extension SensorsReader {
                 }
             }
             
-            if let md = SMC.shared.getValue(SMC.shared.fanModeKey(i)), let parsed = FanMode(rawValue: Int(md)) {
-                mode = parsed.isAutomatic ? .automatic : parsed
-            } else {
-                mode = self.getFanMode(i)
-            }
-            
             list.append(Fan(
                 id: i,
                 key: "F\(i)Ac",
@@ -415,37 +409,11 @@ extension SensorsReader {
                 minSpeed: SMC.shared.getValue("F\(i)Mn") ?? 1,
                 maxSpeed: SMC.shared.getValue("F\(i)Mx") ?? 1,
                 value: SMC.shared.getValue("F\(i)Ac") ?? 0,
-                mode: mode
+                mode: mode.isAutomatic ? .automatic : mode
             ))
         }
         
         return list
-    }
-    
-    private func getFanMode(_ id: Int) -> FanMode {
-        #if arch(arm64)
-        // Apple Silicon: Read F%dMd directly
-        // Mode values: 0 = auto, 1 = manual, 3 = system (treated as auto for UI)
-        let modeValue = Int(SMC.shared.getValue(SMC.shared.fanModeKey(id)) ?? 0)
-        return modeValue == 1 ? .forced : .automatic
-        #else
-        // Legacy Intel: Use FS! bitmask
-        // Bitmask: 0 = all auto, 1 = fan 0 forced, 2 = fan 1 forced, 3 = both forced
-        let fansMode: Int = Int(SMC.shared.getValue("FS! ") ?? 0)
-        var mode: FanMode = .automatic
-        
-        if fansMode == 0 {
-            mode = .automatic
-        } else if fansMode == 3 {
-            mode = .forced
-        } else if fansMode == 1 && id == 0 {
-            mode = .forced
-        } else if fansMode == 2 && id == 1 {
-            mode = .forced
-        }
-        
-        return mode
-        #endif
     }
 }
 

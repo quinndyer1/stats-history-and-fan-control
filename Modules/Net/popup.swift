@@ -459,14 +459,18 @@ internal class Popup: PopupWrapper {
         action()
     }
     
-    public func usageCallback(_ value: Network_Usage, observedAt date: Date?) {
+    public func usageCallback(_ value: Network_Usage) {
         self.apply(value, to: self.usageCache, render: self.renderUsage)
-        
-        guard let date else { return }
+    }
+
+    func recordBandwidth(upload: Int64?, download: Int64?, at date: Date) {
         DispatchQueue.main.async {
-            let sample = (upload: Double(value.bandwidth.upload), download: Double(value.bandwidth.download), date: date)
-            ChartHistoryStore.shared.append(key: "net.bandwidth.in", value: sample.download, date: sample.date)
-            ChartHistoryStore.shared.append(key: "net.bandwidth.out", value: sample.upload, date: sample.date)
+            if let download {
+                ChartHistoryStore.shared.append(key: "net.bandwidth.in", value: Double(download), date: date)
+            }
+            if let upload {
+                ChartHistoryStore.shared.append(key: "net.bandwidth.out", value: Double(upload), date: date)
+            }
             if let chart = self.chart {
                 chart.setBase(self.base)
                 chart.setSpeedUnit(self.speedUnit)

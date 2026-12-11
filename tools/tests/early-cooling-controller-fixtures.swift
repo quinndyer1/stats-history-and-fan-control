@@ -90,6 +90,13 @@ final class TestAlert {
     @discardableResult func runModal() -> Int { Self.messages.append(informativeText); return 0 }
 }
 enum SensorType { case temperature, fan }
+enum deviceType { case unknown, macMini, macPro, iMac, iMacPro, macStudio, macbook, macbookAir, macbookPro, macbookNeo }
+enum SystemKit {
+    struct Model { let type: deviceType }
+    struct Device { let model: Model }
+    struct Mock { let device: Device }
+    static let shared = Mock(device: Device(model: Model(type: .unknown)))
+}
 enum SensorGroup { case CPU, GPU, sensor }
 protocol Sensor_p {
     var type: SensorType { get }
@@ -259,6 +266,15 @@ func test(_ name: String, _ block: () throws -> Void) {
     } catch {
         failures += 1
         print("FAIL \(name): \(error)")
+    }
+}
+
+test("only recognized desktop models bypass the lid-state check") {
+    for model: deviceType in [.macMini, .macPro, .iMac, .iMacPro, .macStudio] {
+        try expect(FanClamshellState.hasNoLid(model), "desktop was treated as an unreadable laptop lid")
+    }
+    for model: deviceType in [.macbook, .macbookPro, .macbookAir, .macbookNeo, .unknown] {
+        try expect(!FanClamshellState.hasNoLid(model), "unknown or portable Mac bypassed its lid check")
     }
 }
 

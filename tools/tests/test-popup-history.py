@@ -12,10 +12,11 @@ import Foundation
 struct CPU_Load { let totalUsage: Double }
 struct RAM_Usage { let usage: Double }
 struct GPU_Info { let id: String; let utilization: Double?; let memory: Double? }
-struct Network_Usage { let bandwidth = (upload: 13, download: 17) }
+struct Network_Usage { var bandwidth = Bandwidth(), total = Bandwidth(), status = false }
 struct DispatchQueue {
     static let main = DispatchQueue()
     func async(_ body: () -> Void) { body() }
+    func sync<T>(_ body: () -> T) -> T { body() }
 }
 class Chart {
     var key = ""
@@ -42,13 +43,18 @@ class Popup {
     func apply(_ value: Any, to: Int, render: (Any) -> Void) { applied += 1 }
 """]
 for module, reader, value in [("CPU", "loadReader", "value"), ("RAM", "usageReader", "value"),
-                              ("Net", "usageReader", "value"), ("GPU", "infoReader", "selectedGPU")]:
+                              ("GPU", "infoReader", "selectedGPU")]:
     folder = root / "Modules" / module
-    method = "usageCallback" if module == "Net" else "loadCallback"
-    call = f"self.popupView.{method}({value}, observedAt: self.{reader} == nil ? nil : Date())"
+    call = f"self.popupView.loadCallback({value}, observedAt: self.{reader} == nil ? nil : Date())"
     if call not in (folder / "main.swift").read_text():
         raise RuntimeError(f"Review {module} reader initialization and the cached replay boundary")
-    pieces.append(block((folder / "popup.swift").read_text(), f"public func {method}("))
+    pieces.append(block((folder / "popup.swift").read_text(), "public func loadCallback("))
+
+net = root / "Modules/Net"
+main = (net / "main.swift").read_text()
+popup = (net / "popup.swift").read_text()
+reader = block((net / "readers.swift").read_text(), "internal class UsageReader:")
+pieces.extend([block(popup, "public func usageCallback("), block(popup, "func recordBandwidth(")])
 fan = block((root / "Modules/Sensors/values.swift").read_text(), "public struct Fan:")
 pieces.append("}\nstruct Fan { var value: Double; var maxSpeed: Double")
 for name in ["public var percentage:", "public var formattedValue:", "public var formattedMiniValue:",
@@ -61,14 +67,14 @@ let popup = Popup(), store = ChartHistoryStore.shared
 func replay(_ time: Date?) {
     popup.loadCallback(CPU_Load(totalUsage: 0.5), observedAt: time)
     popup.loadCallback(RAM_Usage(usage: 0.7), observedAt: time)
-    popup.usageCallback(Network_Usage(), observedAt: time)
+    popup.usageCallback(Network_Usage())
     popup.loadCallback(GPU_Info(id: "a", utilization: 0.1, memory: 500), observedAt: time)
 }
 replay(nil)
 precondition(popup.applied == 4 && store.points.isEmpty)
 replay(stamp)
 precondition(popup.applied == 8 && store.points == ["cpu.usage": 0.5, "ram.usage": 0.7,
-    "net.bandwidth.out": 13, "net.bandwidth.in": 17, "gpu.a.usage": 0.1, "gpu.a.memory": 500])
+    "gpu.a.usage": 0.1, "gpu.a.memory": 500])
 popup.loadCallback(GPU_Info(id: "b", utilization: 0.8, memory: nil), observedAt: stamp)
 precondition(popup.chart?.key == "gpu.b.usage" && popup.memoryChart?.key == "gpu.b.memory")
 precondition(store.points["gpu.b.usage"] == 0.8 && store.points["gpu.b.memory"] == nil)
@@ -84,6 +90,17 @@ precondition(Fan(value: 8000, maxSpeed: 6400).percentage == 100)
 precondition(Fan(value: 0, maxSpeed: 6400).formattedValue == "0 RPM")
 print("PASS cached display, acquisition dates, GPU series selection and invalid RPM handling")
 """)
+pieces.extend([
+    block(main, "public struct Bandwidth:"),
+    "extension UsageReader {",
+    block(reader, "public override func read()").replace("override ", "").replace("Date()", "stamp"),
+    block(reader, "private static func observedDelta("),
+    "}",
+    "extension Network { func connectHistory() {",
+    block(main, "self.usageReader?.bandwidthSample ="),
+    "} }",
+    (root / "tools/tests/network-history-fixtures.swift").read_text(),
+])
 with tempfile.TemporaryDirectory(prefix="stats-popup-history-") as directory:
     source = Path(directory) / "main.swift"
     binary = source.with_suffix("")
